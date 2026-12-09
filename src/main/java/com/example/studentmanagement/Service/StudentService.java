@@ -6,7 +6,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.studentmanagement.Exception.ResourceNotFoundException;
+import com.example.studentmanagement.Models.CourseModel;
 import com.example.studentmanagement.Models.StudentModel;
+import com.example.studentmanagement.Repo.CourseRepo;
 import com.example.studentmanagement.Repo.StudentRepo;
 
 @Service 
@@ -14,6 +16,9 @@ public class StudentService
 {
     @Autowired 
     private StudentRepo studentRepo;
+
+    @Autowired
+    private CourseRepo courseRepo;
 
     //add student--------
     public StudentModel addStudent(StudentModel student)
@@ -52,6 +57,16 @@ public class StudentService
             student.setEmail(updatedStudent.getEmail());
             student.setGender(updatedStudent.getGender());
             student.setAdmissionDate(updatedStudent.getAdmissionDate());
+
+            List<CourseModel> courses = courseRepo.findAllById
+            (
+                updatedStudent.getCourses()
+                .stream()
+                .map(CourseModel::getId)
+                    .toList()
+            );
+
+            student.setCourses(courses);
 
             return studentRepo.save(student);
     }

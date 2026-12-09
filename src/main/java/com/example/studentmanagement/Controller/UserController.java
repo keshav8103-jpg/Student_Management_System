@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.studentmanagement.Models.UserModel;
 import com.example.studentmanagement.Service.UserService;
 
+import jakarta.validation.Valid;
+
 @RestController 
 @CrossOrigin("*")
 @RequestMapping("/api/user")
@@ -27,7 +29,7 @@ public class UserController
 
     //Post mapping------
     @PostMapping 
-    public UserModel addUser(@RequestBody UserModel user)
+    public UserModel addUser(@Valid @RequestBody UserModel user)
     {
         return userService.addUser(user);
     }
@@ -48,7 +50,7 @@ public class UserController
 
     //update user-------
     @PutMapping("/{id}")
-    public UserModel updateUser(@PathVariable Long id,@RequestBody UserModel user)
+    public UserModel updateUser(@PathVariable Long id, @Valid @RequestBody UserModel user)
     {
         return userService.updateUser(id, user);
     }

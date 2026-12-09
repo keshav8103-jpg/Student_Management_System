@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.studentmanagement.Models.StudentModel;
 import com.example.studentmanagement.Service.StudentService;
 
+import jakarta.validation.Valid;
+
 @RestController 
 @CrossOrigin("*")
 @RequestMapping("/api/student")
@@ -28,7 +30,7 @@ public class StudentController
 
     //post mapping----
     @PostMapping 
-    public StudentModel addStudent(@RequestBody StudentModel student)
+    public StudentModel addStudent(@Valid @RequestBody StudentModel student)
     {
         return studentService.addStudent(student);
     }
@@ -44,12 +46,13 @@ public class StudentController
     @GetMapping("/{id}")
     public StudentModel getStudentById(@PathVariable Long id)
     {
+    
         return studentService.getStudentById(id);
     }
 
     //put mapping-----
     @PutMapping("/{id}")
-    public StudentModel updateStudent(@PathVariable Long id, @RequestBody StudentModel updatedStudent)
+    public StudentModel updateStudent(@PathVariable Long id, @Valid @RequestBody StudentModel updatedStudent)
     {
         return studentService.updateStudent(id, updatedStudent);
     }
