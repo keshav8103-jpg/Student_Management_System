@@ -8,8 +8,10 @@ import org.springframework.stereotype.Service;
 import com.example.studentmanagement.Exception.ResourceNotFoundException;
 import com.example.studentmanagement.Models.CourseModel;
 import com.example.studentmanagement.Models.StudentModel;
+import com.example.studentmanagement.Models.UserModel;
 import com.example.studentmanagement.Repo.CourseRepo;
 import com.example.studentmanagement.Repo.StudentRepo;
+import com.example.studentmanagement.Repo.UserRepo;
 
 @Service 
 public class StudentService 
@@ -20,9 +22,45 @@ public class StudentService
     @Autowired
     private CourseRepo courseRepo;
 
+
+    @Autowired
+    private UserRepo userRepo;
+
     //add student--------
     public StudentModel addStudent(StudentModel student)
     {
+        if(student.getUser() !=null)
+        {
+            UserModel user=userRepo.findById(student.getUser().getId())
+            .orElseThrow(
+                () -> new ResourceNotFoundException
+                (
+                    "User not found with id: " + student.getUser().getId()
+                )
+            );
+
+            student.setUser(user);
+        }
+
+        // Student-Course relationship
+        if(student.getCourses() != null)
+        {
+            List<CourseModel> courses = student.getCourses()
+            .stream()
+            .map(CourseModel::getId)
+            .map(courseId -> courseRepo.findById(courseId)
+                .orElseThrow(
+                    () -> new ResourceNotFoundException
+                    (
+                        "Course not found with id: " + courseId
+                    )
+                )
+            )
+            .toList();
+
+            student.setCourses(courses);
+        }
+
         return studentRepo.save(student);
     }
 
@@ -58,26 +96,56 @@ public class StudentService
             student.setGender(updatedStudent.getGender());
             student.setAdmissionDate(updatedStudent.getAdmissionDate());
 
-            List<CourseModel> courses = courseRepo.findAllById
-            (
-                updatedStudent.getCourses()
-                .stream()
-                .map(CourseModel::getId)
-                    .toList()
-            );
+
+            if(updatedStudent.getUser() !=null)
+            {
+                UserModel user=userRepo.findById(updatedStudent.getUser().getId())
+                .orElseThrow(
+                    () -> new ResourceNotFoundException
+                    ("User not found with id: " + updatedStudent.getUser().getId())
+                );
+
+                student.setUser(user);
+            }
+
+            else
+            {
+                student.setUser(null);
+            }
+
+
+        if(updatedStudent.getCourses() !=null)
+        {
+            List<CourseModel> courses = updatedStudent.getCourses()
+            .stream()
+            .map(CourseModel::getId)
+            .map(courseId -> courseRepo.findById(courseId)
+                .orElseThrow(
+                    () -> new ResourceNotFoundException(
+                        "Course not found with id: " + courseId
+                    )
+                )
+            )
+            .toList();
 
             student.setCourses(courses);
+        }
 
-            return studentRepo.save(student);
+        else
+        {
+            student.setCourses(List.of());
+        }
+
+        return studentRepo.save(student);
     }
 
-    //delete student---------
+        //delete student---------
     public String deleteStudent(Long id)
     {
         StudentModel student=studentRepo.findById(id)
         .orElseThrow(
-            () -> new ResourceNotFoundException
-            ("Student not found with id: "+id)
+             () -> new ResourceNotFoundException
+             ("Student not found with id: "+id)
         );
 
         studentRepo.delete(student);

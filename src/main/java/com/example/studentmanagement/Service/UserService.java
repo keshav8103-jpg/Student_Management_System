@@ -4,9 +4,12 @@ import java.util.List;
 
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.example.studentmanagement.Dto.LoginDto;
 import com.example.studentmanagement.Exception.DuplicateEmailException;
+import com.example.studentmanagement.Exception.InvalidCredentialsException;
 import com.example.studentmanagement.Exception.ResourceNotFoundException;
 import com.example.studentmanagement.Models.UserModel;
 import com.example.studentmanagement.Repo.UserRepo;
@@ -19,6 +22,11 @@ public class UserService
     private UserRepo userRepo;
 
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+
+
     //add user----------
     public UserModel addUser(UserModel user)
     {
@@ -27,6 +35,11 @@ public class UserService
             throw new DuplicateEmailException
             ("Email already exists: "+user.getEmail());
         }
+
+    
+        String encodedPassword=passwordEncoder.encode(user.getPassword());
+
+        user.setPassword(encodedPassword);
 
         return userRepo.save(user);
     }
@@ -62,14 +75,43 @@ public class UserService
             ("Email already exists: "+ updateUser.getEmail());
         }
 
-
         user.setName(updateUser.getName());
         user.setEmail(updateUser.getEmail());
         user.setRole(updateUser.getRole());
-        user.setPassword(updateUser.getPassword());
+
+
+        String encodedPassword=passwordEncoder.encode(updateUser.getPassword());
+
+        user.setPassword(encodedPassword);
 
         return userRepo.save(user);
     }
+
+
+    public boolean loginUser(LoginDto loginDto)
+    {
+        
+        UserModel user=userRepo.findByEmail(loginDto.getEmail());
+
+        if(user==null)
+        {
+            throw new InvalidCredentialsException("Invalid email or password");
+        }
+
+        boolean isPasswordMatch=passwordEncoder.matches
+            (
+               loginDto.getPassword(),
+                user.getPassword()
+            );   
+
+        if(!isPasswordMatch)
+        {
+            throw new InvalidCredentialsException("Invalid Password or password");
+        }
+
+        return true;
+    }
+
 
     //delet user--------
     public String deleteUser(Long id)
