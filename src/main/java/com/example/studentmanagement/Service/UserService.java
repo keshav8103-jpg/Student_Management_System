@@ -4,6 +4,9 @@ import java.util.List;
 
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -16,15 +19,16 @@ import com.example.studentmanagement.Repo.UserRepo;
 
 
 @Service
-public class UserService
+public class UserService implements UserDetailsService
 {
+
+
     @Autowired 
     private UserRepo userRepo;
 
 
     @Autowired
     private PasswordEncoder passwordEncoder;
-
 
 
     //add user----------
@@ -112,7 +116,6 @@ public class UserService
         return true;
     }
 
-
     //delet user--------
     public String deleteUser(Long id)
     {
@@ -123,6 +126,28 @@ public class UserService
         
         userRepo.delete(existUser);
         return "Delete user Successfully";
+    }
+
+
+
+    //user details load karna email se database me 
+    @Override
+    public UserDetails loadUserByUsername(String email)
+        throws UsernameNotFoundException
+
+    {
+        UserModel user=userRepo.findByEmail(email);
+        
+        if(user==null)
+        {
+            throw new UsernameNotFoundException("User not found: "+ email);
+        }
+
+        return org.springframework.security.core.userdetails.User
+                .withUsername(user.getEmail())
+                .password(user.getPassword())
+                .authorities(user.getRole())
+                .build();
     }
 
 }

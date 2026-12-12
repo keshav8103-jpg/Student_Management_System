@@ -1,5 +1,6 @@
 package com.example.studentmanagement.Controller;
 
+import com.example.studentmanagement.Service.JwtService;
 import com.example.studentmanagement.Service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -20,6 +21,9 @@ public class LoginController
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private JwtService jwtService;
+
     @PostMapping
     public String login(@RequestBody LoginDto loginDto)
     {
@@ -27,7 +31,9 @@ public class LoginController
 
         if(result)
         {
-            return "Login SuccessFully";
+            String token=jwtService.generateToken(loginDto.getEmail());
+
+            return token;
         }
         else
         {
