@@ -1,0 +1,107 @@
+
+.add-student-page {
+  padding: 35px;
+  min-height: 100vh;
+  background: #f5f7fb;
+  font-family: Arial, sans-serif;
+}
+
+.add-student-card {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 30px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+}
+
+.add-student-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.add-student-header h2 {
+  color: #172554;
+  font-size: 25px;
+}
+
+.close-btn {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.student-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.student-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.student-input-group label {
+  color: #334155;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.student-input-group input,
+.student-input-group select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 14px;
+  outline: none;
+}
+
+.student-input-group input:focus,
+.student-input-group select:focus {
+  border-color: #2563eb;
+}
+
+.student-form-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.cancel-btn,
+.save-btn {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 7px;
+  color: white;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  background: #64748b;
+}
+
+.save-btn {
+  background: #2563eb;
+}
+
+@media (max-width: 600px) {
+  .add-student-page {
+    padding: 15px;
+  }
+
+  .student-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .add-student-card {
+    padding: 20px;
+  }
+}
