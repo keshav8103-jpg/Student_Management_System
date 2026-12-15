@@ -2,6 +2,9 @@ package com.example.studentmanagement.Controller;
 
 import com.example.studentmanagement.Service.JwtService;
 import com.example.studentmanagement.Service.UserService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,7 +28,7 @@ public class LoginController
     private JwtService jwtService;
 
     @PostMapping
-    public String login(@RequestBody LoginDto loginDto)
+    public String login(@Valid @RequestBody LoginDto loginDto)
     {
         boolean result=userService.loginUser(loginDto);
 
